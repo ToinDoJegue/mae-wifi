@@ -13,7 +13,7 @@ function onV(e){viol.push(e.effectiveDirective||e.violatedDirective);}
 document.addEventListener('securitypolicyviolation',onV,true);
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
 function cnt(){return window.__bmTeste||0;}
-function withV(p){var n=viol.length;return p.then(function(ok){return {ok:ok===true,why:ok===true?'':(viol.slice(n).filter(Boolean)[0]?'bloqueado pela CSP: '+viol.slice(n).filter(Boolean)[0]:(typeof ok==='string'?ok:'falhou'))};});}
+function withV(p,fam){var n=viol.length;return p.then(function(ok){var v=viol.slice(n).filter(function(d){return d&&(!fam||d.indexOf(fam)===0);})[0];return {ok:ok===true,why:ok===true?'':(typeof ok==='string'&&ok!=='n\u00e3o carregou'?ok:v?'bloqueado pela CSP: '+v:(typeof ok==='string'?ok:'falhou'))};});}
 function tag(src,sri){return new Promise(function(res){
 var b=cnt(),s=document.createElement('script'),done=false,fin=function(v){if(done)return;done=true;s.remove();res(v);};
 if(sri){s.integrity=sri;s.crossOrigin='anonymous';}
@@ -30,7 +30,7 @@ catch(e){texts[h.id]={e:'fetch bloqueado'};}
 return texts[h.id];}
 async function viaFetch(h,how){
 var n=viol.length,x=await get(h);
-if(x.e)return x.e+(viol.slice(n).filter(Boolean)[0]?' ('+viol.slice(n).filter(Boolean)[0]+')':'');
+if(x.e)return x.e;
 var b=cnt();
 try{
 if(how==='func'){(new Function(x.t))();}
@@ -38,7 +38,7 @@ else if(how==='blob'){var u=URL.createObjectURL(new Blob([x.t],{type:'text/javas
 else{var s=document.createElement('script');s.textContent=x.t;(document.head||document.documentElement).appendChild(s);s.remove();await sleep(50);}
 }catch(e){return /eval|Function|TrustedScript/i.test(e.message)?'bloqueado (eval)':'erro: '+e.message.slice(0,60);}
 return cnt()>b?true:'n\u00e3o executou';}
-function local(f){var n=viol.length,b=cnt();try{f();}catch(e){}return sleep(80).then(function(){return cnt()>b?true:(viol.slice(n).filter(Boolean)[0]?'bloqueado: '+viol.slice(n).filter(Boolean)[0]:'bloqueado');});}
+function local(f){var n=viol.length,b=cnt();try{f();}catch(e){}return sleep(80).then(function(){return cnt()>b?true:'n\u00e3o carregou';});}
 var T='window.__bmTeste=(window.__bmTeste||0)+1;';
 var root=document.createElement('div');window.__diagBm=root;
 root.style.cssText='position:fixed;top:12px;right:12px;width:380px;max-height:92vh;overflow:auto;z-index:2147483647;background:#16202b;color:#fff;font:13px/1.45 Arial,sans-serif;padding:14px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:left;box-sizing:border-box';
@@ -68,17 +68,17 @@ try{var r=await fetch(location.href,{credentials:'include',cache:'no-store'});cs
 var meta=Array.prototype.map.call(document.querySelectorAll('meta[http-equiv="Content-Security-Policy" i]'),function(m){return m.content;}).join(' | ');
 P.CSP=(csp||'nenhuma no cabe\u00e7alho')+(meta?' | meta: '+meta:'');
 P.TRUSTED_TYPES=!!(window.trustedTypes&&/require-trusted-types-for/.test(csp+meta));
-res.INLINE=await withV(local(function(){var s=document.createElement('script');s.textContent=T;document.head.appendChild(s);s.remove();}));line('Script inline',res.INLINE);
-res.EVAL=await withV(local(function(){(new Function(T))();}));line('eval / new Function',res.EVAL);
-var bu=URL.createObjectURL(new Blob([T],{type:'text/javascript'}));res.BLOB=await withV(tag(bu));URL.revokeObjectURL(bu);line('Script blob:',res.BLOB);
+res.INLINE=await withV(local(function(){var s=document.createElement('script');s.textContent=T;document.head.appendChild(s);s.remove();}),'script-src');line('Script inline',res.INLINE);
+res.EVAL=await withV(local(function(){(new Function(T))();}),'script-src');line('eval / new Function',res.EVAL);
+var bu=URL.createObjectURL(new Blob([T],{type:'text/javascript'}));res.BLOB=await withV(tag(bu),'script-src');URL.revokeObjectURL(bu);line('Script blob:',res.BLOB);
 var ls=false;try{localStorage.setItem('__diag','1');localStorage.removeItem('__diag');ls=true;}catch(e){}
 res.STORAGE={ok:ls,why:'bloqueado'};line('localStorage',res.STORAGE);
 var fr=document.querySelectorAll('iframe,frame'),fb=0;for(var i=0;i<fr.length;i++){try{fr[i].contentDocument.body;}catch(e){fb++;}}
 P.FRAMES=fr.length+' (sem acesso: '+fb+')';
 for(var k=0;k<HOSTS.length;k++){
 var h=HOSTS[k];sec(h.nome);msg.textContent='Testando '+h.nome+'...';
-res[h.id+'_SCRIPT']=await withV(tag(h.url+'?t='+Date.now()));line('<script src>',res[h.id+'_SCRIPT']);
-if(h.id==='JSDELIVR'){res.JSDELIVR_SRI=await withV(tag(h.url,SRI));line('<script src> com SRI',res.JSDELIVR_SRI);}
+await sleep(300);res[h.id+'_SCRIPT']=await withV(tag(h.url+'?t='+Date.now()),'script-src');line('<script src>',res[h.id+'_SCRIPT']);
+if(h.id==='JSDELIVR'){res.JSDELIVR_SRI=await withV(tag(h.url,SRI),'script-src');line('<script src> com SRI',res.JSDELIVR_SRI);}
 res[h.id+'_FETCH_FUNC']=await withV(viaFetch(h,'func'));line('fetch + new Function',res[h.id+'_FETCH_FUNC']);
 res[h.id+'_FETCH_BLOB']=await withV(viaFetch(h,'blob'));line('fetch + blob',res[h.id+'_FETCH_BLOB']);
 res[h.id+'_FETCH_INLINE']=await withV(viaFetch(h,'inline'));line('fetch + inline',res[h.id+'_FETCH_INLINE']);}
