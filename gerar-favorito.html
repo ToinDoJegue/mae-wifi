@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Gerar favorito curto</title>
+<style>body{font:17px/1.55 Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#16202b;background:#fff}label{display:block;margin:12px 0}input{display:block;width:100%;box-sizing:border-box;font:16px Arial;padding:8px}a.b{display:inline-block;background:#1769c2;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;cursor:grab}textarea{width:100%;height:130px;box-sizing:border-box;font:12px monospace}</style>
+<h1>Gerar favorito curto</h1><p>Use depois de publicar o arquivo <b>configurar-wifi.js</b> no GitHub.</p>
+<label>Usuário do GitHub<input id="u" autocomplete="off" value="ToinDoJegue"></label><label>Nome do repositório<input id="r" autocomplete="off" value="mae-wifi"></label><label>Versão (tag da release)<input id="v" value="v1.7"></label>
+<div id="o" hidden><p>Mostre a barra de favoritos (Ctrl+Shift+B) e arraste este botão até ela:</p><p><a class="b" id="a">Configurar Wi-Fi</a></p><p>Ou copie o código e cole no campo URL de um favorito novo:</p><textarea id="t" readonly></textarea></div>
+<script>
+var H="sha384-gKE2/Ct6RudYh9AbEAdJtwoIFWhaYTdtq4REbp8T1k0/otCMtISYgFybx1rYzNl0",$=function(i){return document.getElementById(i);};
+function g(){var u=$('u').value.trim(),r=$('r').value.trim(),v=$('v').value.trim(),k=/^[\w.-]+$/;
+var ok=k.test(u)&&k.test(r)&&k.test(v);$('o').hidden=!ok;if(!ok)return;
+var c="javascript:(function(){if(window.__cfgWifi){window.__cfgWifi();return}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/"+u+"/"+r+"@"+v+"/configurar-wifi.js';s.integrity='"+H+"';s.crossOrigin='anonymous';s.onerror=function(){alert('Nao carregou: bloqueio da rede ou do site, endereco errado ou arquivo alterado.')};document.head.appendChild(s)})()";
+$('a').href=c;$('t').value=c;}
+['u','r','v'].forEach(function(i){$(i).oninput=g;});$('a').onclick=function(){alert('Arraste para a barra de favoritos.');return false;};
+g();</script></html>
