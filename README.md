@@ -11,3 +11,11 @@ Cada versão nova precisa de um favorito novo, gerado com o commit dela.
 Versão 1.7: commit `8443f3c3d33010877383e6531be9c72289475fc3`.
 
 O código só lê e altera a tela do MAE-LTM aberta no navegador. Não envia dados para fora.
+
+## Diagnóstico de bookmarklet
+
+- `instalar-diagnostico.html`: instala o favorito que testa, em qualquer site, quais tipos de bookmarklet hospedado funcionam ali.
+- `diagnostico.js`: código legível desse favorito.
+- `teste.js`: arquivo inofensivo que o diagnóstico carrega dos serviços de hospedagem.
+
+O diagnóstico só testa se consegue carregar e rodar `teste.js`. Não lê nem envia dados do site.
